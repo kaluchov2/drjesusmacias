@@ -269,7 +269,15 @@
           border-color 0.24s ease-out,
           transform 0.24s ease-out;
       }
-      .nav a {
+      .nav-toggle {
+        display: none;
+      }
+      .nav-links {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .nav-links a {
         flex: 0 0 auto;
         min-height: 44px;
         display: inline-flex;
@@ -282,13 +290,47 @@
         font-weight: 500;
         white-space: nowrap;
       }
-      .nav a:hover {
+      .nav-links a:hover {
         background: rgba(255, 255, 255, 0.16);
       }
-      .nav .nav-cta {
+      .nav-links .nav-cta {
         background: var(--white);
         color: #1f3c6b;
         box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+      }
+      .nav-toggle-icon,
+      .nav-toggle-icon::before,
+      .nav-toggle-icon::after {
+        display: block;
+        width: 20px;
+        height: 2px;
+        border-radius: 999px;
+        background: currentColor;
+        transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+      }
+      .nav-toggle-icon {
+        position: relative;
+      }
+      .nav-toggle-icon::before,
+      .nav-toggle-icon::after {
+        content: "";
+        position: absolute;
+        left: 0;
+      }
+      .nav-toggle-icon::before {
+        top: -6px;
+      }
+      .nav-toggle-icon::after {
+        top: 6px;
+      }
+      .nav.is-open .nav-toggle-icon {
+        background: transparent;
+      }
+      .nav.is-open .nav-toggle-icon::before {
+        transform: translateY(6px) rotate(45deg);
+      }
+      .nav.is-open .nav-toggle-icon::after {
+        transform: translateY(-6px) rotate(-45deg);
       }
 
       .hero {
@@ -989,24 +1031,56 @@
       @media (max-width: 620px) {
         .nav {
           top: 10px;
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 4px;
+          display: block;
           width: calc(100vw - 20px);
           max-width: none;
           padding: 5px;
-          border-radius: 8px;
+          border-radius: 12px;
         }
-        .nav a {
+        .nav-toggle {
+          width: 100%;
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 10px 12px;
+          border: 0;
+          border-radius: 8px;
+          color: var(--white);
+          background: transparent;
+          font: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          text-align: left;
+          cursor: pointer;
+        }
+        .nav-toggle:hover,
+        .nav-toggle:focus-visible {
+          background: rgba(255, 255, 255, 0.12);
+        }
+        .nav-links {
+          display: none;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 4px;
+          padding-top: 4px;
+        }
+        .nav.is-open .nav-links {
+          display: flex;
+        }
+        .nav-links a {
+          width: 100%;
           min-width: 0;
           padding: 10px 6px;
           font-size: 12px;
           line-height: 1.15;
           white-space: normal;
-          text-align: center;
+          text-align: left;
         }
-        .nav .nav-cta {
-          grid-column: 1 / -1;
+        .nav-links .nav-cta {
+          justify-content: center;
+          margin-top: 4px;
         }
         .hero {
           min-height: auto;
@@ -1066,6 +1140,11 @@
         html {
           scroll-behavior: auto;
         }
+        .nav-toggle-icon,
+        .nav-toggle-icon::before,
+        .nav-toggle-icon::after {
+          transition: none;
+        }
       }
     </style>
   </head>
@@ -1073,16 +1152,27 @@
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
     <nav class="nav" aria-label="Navegación principal">
-      <a href="#inicio">Inicio</a>
-      <a href="#servicios">Servicios</a>
-      <a href="#ubicacion">Ubicación</a>
-      <a href="#preguntas">Preguntas</a>
-      <a
-        class="nav-cta"
-        href="https://wa.me/525548988841?text=Hola%2C%20quisiera%20agendar%20una%20consulta%20con%20el%20Dr.%20Mac%C3%ADas"
-        rel="noopener"
-        >Agenda cita</a
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
       >
+        <span>Menú</span>
+        <span class="nav-toggle-icon" aria-hidden="true"></span>
+      </button>
+      <div class="nav-links" id="primary-navigation">
+        <a href="#inicio">Inicio</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#ubicacion">Ubicación</a>
+        <a href="#preguntas">Preguntas</a>
+        <a
+          class="nav-cta"
+          href="https://wa.me/525548988841?text=Hola%2C%20quisiera%20agendar%20una%20consulta%20con%20el%20Dr.%20Mac%C3%ADas"
+          rel="noopener"
+          >Agenda cita</a
+        >
+      </div>
     </nav>
 
     <header class="hero" id="inicio">
@@ -1532,5 +1622,48 @@
         <span>© 2026</span>
       </div>
     </footer>
+    <script>
+      const nav = document.querySelector(".nav");
+      const navToggle = nav?.querySelector(".nav-toggle");
+      const navLinks = nav?.querySelector(".nav-links");
+
+      if (nav && navToggle && navLinks) {
+        const setMenuOpen = (open, returnFocus = false) => {
+          nav.classList.toggle("is-open", open);
+          navToggle.setAttribute("aria-expanded", String(open));
+
+          if (open) {
+            navLinks.querySelector("a")?.focus();
+          } else if (returnFocus) {
+            navToggle.focus();
+          }
+        };
+
+        navToggle.addEventListener("click", () => {
+          setMenuOpen(navToggle.getAttribute("aria-expanded") !== "true");
+        });
+
+        navLinks.addEventListener("click", (event) => {
+          if (event.target.closest("a")) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener("click", (event) => {
+          if (!nav.contains(event.target)) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (
+            event.key === "Escape" &&
+            navToggle.getAttribute("aria-expanded") === "true"
+          ) {
+            setMenuOpen(false, true);
+          }
+        });
+      }
+    </script>
   </body>
 </html>
